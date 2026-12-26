@@ -11,6 +11,6 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          curl -fsSL -o AIGFLOW-Setup.exe https://qx2n25jeuniqh0gu.public.blob.vercel-storage.com/1.1.0/AIGFLOW-Setup.exe
-          echo "2dcb93eb3e90522af93d0ca66f382308f26ea640d32820fe16bf36d7a7fa87f5  AIGFLOW-Setup.exe" | sha256sum -c -
-          gh release create v1.1.0 AIGFLOW-Setup.exe --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "AIGFLOW 1.1" --notes "Windows 10 and 11, 64-bit. Download AIGFLOW-Setup.exe and open it."
+          curl -fsSL -o AIGFLOW-Setup.exe https://qx2n25jeuniqh0gu.public.blob.vercel-storage.com/1.2.0/AIGFLOW-Setup.exe
+          echo "05ccd93d160f8dcd43f6bfc71668cc96f247af106fe9f042ab15f34c4821dfd3  AIGFLOW-Setup.exe" | sha256sum -c -
+          gh release create v1.2.0 AIGFLOW-Setup.exe --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "AIGFLOW 1.2" --notes "New: Crispy Look in the Enhance tab. Windows 10 and 11, 64-bit. Download AIGFLOW-Setup.exe and open it."
