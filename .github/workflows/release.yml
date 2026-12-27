@@ -11,6 +11,15 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          curl -fsSL -o AIGFLOW-Setup.exe https://qx2n25jeuniqh0gu.public.blob.vercel-storage.com/1.2.1/AIGFLOW-Setup.exe
-          echo "0b48253aa3bed42c30d4b6dc20ea4045bc0351681cba9546fb4c2fe887bcefed  AIGFLOW-Setup.exe" | sha256sum -c -
-          gh release create v1.2.1 AIGFLOW-Setup.exe --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "AIGFLOW 1.2.1" --notes "New look for the Enhance tab, and fixed garbled text in it. Windows 10 and 11, 64-bit. Download AIGFLOW-Setup.exe and open it."
+          set -e
+          R="$GITHUB_REPOSITORY"
+          id=$(gh api "repos/$R/releases" --jq '[.[] | select(.draft and .name=="AIGFLOW 1.2.2")][0].id')
+          gh api "repos/$R/releases/$id/assets" --paginate --jq '.[] | "\(.id) \(.name)"' > all.txt
+          sort -u -k2,2 all.txt > a.txt
+          test "$(wc -l < a.txt)" -eq 42
+          while read aid n; do curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" -o "$n" "https://api.github.com/repos/$R/releases/assets/$aid"; done < a.txt
+          cat AIGFLOW-Setup.part0* > AIGFLOW-Setup.exe
+          echo "ebffb479f368a61843032b642f62256222e5633b0da5467d0a9ba1048b34cf15  AIGFLOW-Setup.exe" | sha256sum -c -
+          while read aid n; do gh api -X DELETE "repos/$R/releases/assets/$aid"; done < all.txt
+          curl -fsSL -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/octet-stream" --data-binary @AIGFLOW-Setup.exe "https://uploads.github.com/repos/$R/releases/$id/assets?name=AIGFLOW-Setup.exe" > /dev/null
+          gh api -X PATCH "repos/$R/releases/$id" -f tag_name=v1.2.2 -f target_commitish="$GITHUB_SHA" -F draft=false -f make_latest=true > /dev/null
